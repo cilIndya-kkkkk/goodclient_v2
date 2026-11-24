@@ -1,10 +1,10 @@
 {
-    "version": "0.6.53",
-    "lastUpdated": "17 Nov 2026",
+    "version": "0.6.54",
+    "lastUpdated": "24 Nov 2026",
     "changes": [
-        "Updated for Territorial.io 2.17.13 (new maps).",
-        "Reverted the saved-accounts gold display.",
-        "Kept the improved infinite expansion parameters."
+        "Updated for the latest Territorial.io build (re-derived g table; automation restored).",
+        "Fixed hoveringTooltip and cancelAttack for the new code structure.",
+        "Ship routes/intercept temporarily disabled pending injection redesign."
     ],
     "isSignificant": true
 }
