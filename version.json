@@ -1,10 +1,10 @@
 {
-    "version": "0.6.54",
-    "lastUpdated": "24 Nov 2026",
+    "version": "0.6.55",
+    "lastUpdated": "26 Nov 2026",
     "changes": [
-        "Updated for the latest Territorial.io build (re-derived g table; automation restored).",
-        "Fixed hoveringTooltip and cancelAttack for the new code structure.",
-        "Ship routes/intercept temporarily disabled pending injection redesign."
+        "Updated for Territorial.io 2.17.18 (re-derived g table; automation restored).",
+        "Fixed build.js state-handling regex for the new gameState (a46) structure.",
+        "Ship routes/intercept remain disabled."
     ],
     "isSignificant": true
 }
