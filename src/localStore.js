@@ -301,6 +301,12 @@ function renderList() {
     account.className = "fx-store-account";
     account.textContent = entry.account || "";
     main.append(name, account);
+    if (entry.gold !== undefined && entry.gold !== null && Number.isFinite(Number(entry.gold))) {
+      const gold = document.createElement("div");
+      gold.className = "fx-store-gold";
+      gold.textContent = "Gold: " + Number(entry.gold);
+      main.appendChild(gold);
+    }
     if (entry.note) {
       const note = document.createElement("div");
       note.className = "fx-store-note";
@@ -607,4 +613,20 @@ export async function mergeStoreEntries(incoming) {
   }
   await saveStore();
   if (panel) renderList();
+}
+
+export async function setStoreGold(account, gold) {
+  const accountName = String(account || "").trim();
+  if (!accountName) return null;
+  const value = Number(gold);
+  if (!Number.isFinite(value) || value < 0) return null;
+  await ensureStore();
+  const entry = entries.find((item) => item.account === accountName);
+  if (!entry) return null;
+  if (entry.gold === value) return { ...entry };
+  entry.gold = value;
+  entry.updatedAt = Date.now();
+  await saveStore();
+  if (panel) renderList();
+  return { ...entry };
 }

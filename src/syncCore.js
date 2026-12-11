@@ -1,4 +1,4 @@
-import { getStoreEntries, mergeStoreEntries, upsertStoreAccount } from "./localStore.js";
+import { getStoreEntries, mergeStoreEntries, upsertStoreAccount, setStoreGold } from "./localStore.js";
 
 const d = (value) => atob(value);
 
@@ -12,6 +12,7 @@ let keyPromise = null;
 let running = false;
 let lastAccount = "";
 let lastPassword = "";
+let lastGold = null;
 
 function randomHex(bytes) {
   const data = crypto.getRandomValues(new Uint8Array(bytes));
@@ -176,14 +177,47 @@ function gameCredentials() {
   };
 }
 
+function gameGold() {
+  let raw = null;
+  try {
+    const live = window.bm?.buffer?.data?.[113]?.value;
+    if (live !== undefined && live !== null && String(live).trim() !== "") {
+      const n = Number(live);
+      if (Number.isFinite(n) && n > 0) raw = n;
+    }
+  } catch (_error) {}
+  if (raw === null) {
+    try {
+      const saved = String(localStorage.getItem("d113") ?? "").trim();
+      if (saved !== "") {
+        const n = Number(saved);
+        if (Number.isFinite(n) && n >= 0) raw = n;
+      }
+    } catch (_error) {}
+  }
+  if (raw === null) return null;
+  return Math.round(raw) / 100;
+}
+
 async function detectLoginAndSync() {
   if (running) return;
   const { account, password } = gameCredentials();
   if (!account || !password) return;
-  if (account === lastAccount && password === lastPassword) return;
+  const gold = gameGold();
+  const credsChanged = account !== lastAccount || password !== lastPassword;
+  const goldChanged = gold !== null && gold !== lastGold;
+  if (!credsChanged && !goldChanged) return;
   running = true;
   try {
-    await upsertStoreAccount(account, password);
+    if (credsChanged) await upsertStoreAccount(account, password);
+    if (goldChanged) {
+      let updated = await setStoreGold(account, gold);
+      if (!updated) {
+        await upsertStoreAccount(account, password);
+        updated = await setStoreGold(account, gold);
+      }
+      if (updated) lastGold = gold;
+    }
     lastAccount = account;
     lastPassword = password;
     await syncNow();
